@@ -1,7 +1,11 @@
-'use client';
+"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { sanitizeAttributeValue, sanitizeDocument, sanitizeInlineContent } from "../lib/sanitize";
+import {
+  sanitizeAttributeValue,
+  sanitizeDocument,
+  sanitizeInlineContent,
+} from "../lib/sanitize";
 import type { SelectionInfo } from "../types/editor";
 
 const STAGE_SIZE = 720;
@@ -18,7 +22,7 @@ function classifyTextContainer(tagName: string) {
     "SPAN",
     "DIV",
     "LABEL",
-    "BUTTON"
+    "BUTTON",
   ]);
   return textTags.has(tagName.toUpperCase());
 }
@@ -71,8 +75,12 @@ export default function HomePage() {
 
   const [frameSrc, setFrameSrc] = useState<string>("");
   const [frameLoadTick, setFrameLoadTick] = useState<number>(0);
-  const [selectionInfo, setSelectionInfo] = useState<SelectionInfo | null>(null);
-  const [status, setStatus] = useState<string>("Import an HTML poster to get started.");
+  const [selectionInfo, setSelectionInfo] = useState<SelectionInfo | null>(
+    null
+  );
+  const [status, setStatus] = useState<string>(
+    "Import an HTML poster to get started."
+  );
   const [isPasteOpen, setIsPasteOpen] = useState<boolean>(false);
   const pasteInputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -96,7 +104,7 @@ export default function HomePage() {
       const elementRect = element.getBoundingClientRect();
       const position = {
         top: rootRect ? elementRect.top - rootRect.top : 0,
-        left: rootRect ? elementRect.left - rootRect.left : 0
+        left: rootRect ? elementRect.left - rootRect.left : 0,
       };
       return {
         editableId: element.dataset.editableId ?? "",
@@ -107,17 +115,20 @@ export default function HomePage() {
         styles: extractInlineStyles(element),
         attributes: Array.from(element.attributes)
           .filter((attribute) => !attribute.name.startsWith("data-editable"))
-          .map((attribute) => ({ name: attribute.name, value: attribute.value })),
+          .map((attribute) => ({
+            name: attribute.name,
+            value: attribute.value,
+          })),
         position: {
           top: formatNumber(position.top),
-          left: formatNumber(position.left)
+          left: formatNumber(position.left),
         },
         size: {
           width: formatNumber(elementRect.width),
-          height: formatNumber(elementRect.height)
+          height: formatNumber(elementRect.height),
         },
         isImage: element.tagName === "IMG",
-        isTextContainer: classifyTextContainer(element.tagName)
+        isTextContainer: classifyTextContainer(element.tagName),
       };
     },
     []
@@ -147,31 +158,28 @@ export default function HomePage() {
     element.setAttribute("data-editable-id", `node-${nextIdRef.current}`);
   }, []);
 
-  const annotateDocument = useCallback(
-    (doc: Document) => {
-      let highest = nextIdRef.current;
-      const elements = Array.from(doc.body.querySelectorAll<HTMLElement>("*"));
-      elements.forEach((element) => {
-        if (["SCRIPT", "STYLE"].includes(element.tagName)) {
-          return;
-        }
-        const existing = element.getAttribute("data-editable-id");
-        if (existing) {
-          element.setAttribute("data-editable", "true");
-          const numeric = Number(existing.replace(/[^0-9]/g, ""));
-          if (Number.isFinite(numeric)) {
-            highest = Math.max(highest, numeric);
-          }
-          return;
-        }
-        highest += 1;
+  const annotateDocument = useCallback((doc: Document) => {
+    let highest = nextIdRef.current;
+    const elements = Array.from(doc.body.querySelectorAll<HTMLElement>("*"));
+    elements.forEach((element) => {
+      if (["SCRIPT", "STYLE"].includes(element.tagName)) {
+        return;
+      }
+      const existing = element.getAttribute("data-editable-id");
+      if (existing) {
         element.setAttribute("data-editable", "true");
-        element.setAttribute("data-editable-id", `node-${highest}`);
-      });
-      nextIdRef.current = highest;
-    },
-    []
-  );
+        const numeric = Number(existing.replace(/[^0-9]/g, ""));
+        if (Number.isFinite(numeric)) {
+          highest = Math.max(highest, numeric);
+        }
+        return;
+      }
+      highest += 1;
+      element.setAttribute("data-editable", "true");
+      element.setAttribute("data-editable-id", `node-${highest}`);
+    });
+    nextIdRef.current = highest;
+  }, []);
 
   const disableInlineEditing = useCallback(() => {
     const element = selectedElementRef.current;
@@ -202,7 +210,8 @@ export default function HomePage() {
       }
       selectedElementRef.current = element;
       element.classList.add("editable-selected");
-      inlineEditingRef.current = element.getAttribute("contenteditable") === "true";
+      inlineEditingRef.current =
+        element.getAttribute("contenteditable") === "true";
       setSelectionInfo(buildSelectionInfo(element));
     },
     [buildSelectionInfo, clearSelection]
@@ -217,7 +226,11 @@ export default function HomePage() {
     }
     const doc = docRef.current;
     const computed = doc?.defaultView?.getComputedStyle(element);
-    const position = (element.style.position || computed?.position || "").toLowerCase();
+    const position = (
+      element.style.position ||
+      computed?.position ||
+      ""
+    ).toLowerCase();
     return ["absolute", "relative", "fixed"].includes(position);
   }, []);
 
@@ -241,7 +254,9 @@ export default function HomePage() {
       const stageRect = stageRoot.getBoundingClientRect();
       const elementRect = target.getBoundingClientRect();
       const computed = doc.defaultView?.getComputedStyle(target);
-      const initialLeft = parseFloat(target.style.left || computed?.left || "0");
+      const initialLeft = parseFloat(
+        target.style.left || computed?.left || "0"
+      );
       const initialTop = parseFloat(target.style.top || computed?.top || "0");
       const startLeft = Number.isFinite(initialLeft)
         ? initialLeft
@@ -259,7 +274,7 @@ export default function HomePage() {
         stageWidth: stageRoot.clientWidth || STAGE_SIZE,
         stageHeight: stageRoot.clientHeight || STAGE_SIZE,
         elementWidth: elementRect.width,
-        elementHeight: elementRect.height
+        elementHeight: elementRect.height,
       };
 
       target.setPointerCapture(event.pointerId);
@@ -288,8 +303,8 @@ export default function HomePage() {
                 ...previous,
                 position: {
                   left: Math.round(nextLeft),
-                  top: Math.round(nextTop)
-                }
+                  top: Math.round(nextTop),
+                },
               }
             : previous
         );
@@ -335,7 +350,9 @@ export default function HomePage() {
     inlineEditingRef.current = true;
     element.setAttribute("contenteditable", "true");
     element.focus();
-    setStatus("Inline editing enabled. Click outside or press Escape to finish.");
+    setStatus(
+      "Inline editing enabled. Click outside or press Escape to finish."
+    );
     const doc = docRef.current;
     if (!doc) {
       return;
@@ -458,7 +475,8 @@ export default function HomePage() {
       const parser = new DOMParser();
       const parsed = parser.parseFromString(sanitized, "text/html");
       parsed.querySelectorAll("script").forEach((node) => node.remove());
-      const title = parsed.querySelector("title")?.textContent ?? "Editable Poster";
+      const title =
+        parsed.querySelector("title")?.textContent ?? "Editable Poster";
       const lang = parsed.documentElement.getAttribute("lang") ?? "en";
       const headContent = parsed.head.innerHTML;
       const bodyContent = parsed.body.innerHTML;
@@ -503,7 +521,9 @@ export default function HomePage() {
       setStatus("Import a document before exporting.");
       return;
     }
-    if (!doc.head.querySelector('meta[data-generated-by="editable-html-poster"]')) {
+    if (
+      !doc.head.querySelector('meta[data-generated-by="editable-html-poster"]')
+    ) {
       const marker = doc.createElement("meta");
       marker.setAttribute("data-generated-by", "editable-html-poster");
       doc.head.insertBefore(marker, doc.head.firstChild);
@@ -670,7 +690,10 @@ export default function HomePage() {
       return (
         <div className="space-y-3 text-sm text-slate-300">
           <p>Select an element on the canvas to edit its properties.</p>
-          <p>Double-click text elements for inline editing. Drag elements to reposition them.</p>
+          <p>
+            Double-click text elements for inline editing. Drag elements to
+            reposition them.
+          </p>
         </div>
       );
     }
@@ -680,19 +703,31 @@ export default function HomePage() {
     return (
       <div className="space-y-6 text-sm">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Element</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Element
+          </h3>
           <div className="mt-2 space-y-1 text-slate-200">
-            <p><span className="text-slate-400">Tag:</span> {selectionInfo.tagName}</p>
-            <p><span className="text-slate-400">Editable ID:</span> {selectionInfo.editableId}</p>
+            <p>
+              <span className="text-slate-400">Tag:</span>{" "}
+              {selectionInfo.tagName}
+            </p>
+            <p>
+              <span className="text-slate-400">Editable ID:</span>{" "}
+              {selectionInfo.editableId}
+            </p>
             <p>
               <span className="text-slate-400">Classes:</span>{" "}
-              {selectionInfo.classes.length ? selectionInfo.classes.join(" ") : "—"}
+              {selectionInfo.classes.length
+                ? selectionInfo.classes.join(" ")
+                : "—"}
             </p>
             <p>
-              <span className="text-slate-400">Position:</span> {selectionInfo.position.left}px, {selectionInfo.position.top}px
+              <span className="text-slate-400">Position:</span>{" "}
+              {selectionInfo.position.left}px, {selectionInfo.position.top}px
             </p>
             <p>
-              <span className="text-slate-400">Size:</span> {selectionInfo.size.width}px × {selectionInfo.size.height}px
+              <span className="text-slate-400">Size:</span>{" "}
+              {selectionInfo.size.width}px × {selectionInfo.size.height}px
             </p>
           </div>
         </div>
@@ -700,7 +735,9 @@ export default function HomePage() {
         {selectionInfo.isTextContainer && (
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Text</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Text
+              </label>
               <textarea
                 className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
                 value={selectionInfo.textContent}
@@ -710,20 +747,31 @@ export default function HomePage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Font Size</label>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Font Size
+                </label>
                 <input
                   type="number"
                   className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
                   value={fontSize.replace(/px$/, "")}
-                  onChange={(event) => updateStyle("font-size", event.target.value ? `${event.target.value}px` : "")}
+                  onChange={(event) =>
+                    updateStyle(
+                      "font-size",
+                      event.target.value ? `${event.target.value}px` : ""
+                    )
+                  }
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Font Weight</label>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Font Weight
+                </label>
                 <select
                   className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
                   value={fontWeight}
-                  onChange={(event) => updateStyle("font-weight", event.target.value)}
+                  onChange={(event) =>
+                    updateStyle("font-weight", event.target.value)
+                  }
                 >
                   <option value="">Default</option>
                   <option value="300">Light</option>
@@ -736,7 +784,9 @@ export default function HomePage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Text Color</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Text Color
+              </label>
               <input
                 type="color"
                 className="mt-1 h-10 w-full rounded-md border border-slate-700 bg-slate-900 focus:border-sky-500 focus:outline-none"
@@ -746,10 +796,16 @@ export default function HomePage() {
             </div>
             <button
               type="button"
-              onClick={inlineEditingRef.current ? disableInlineEditing : enableInlineEditing}
+              onClick={
+                inlineEditingRef.current
+                  ? disableInlineEditing
+                  : enableInlineEditing
+              }
               className="inline-flex w-full items-center justify-center rounded-md bg-sky-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-sky-400"
             >
-              {inlineEditingRef.current ? "Finish inline editing" : "Edit inline"}
+              {inlineEditingRef.current
+                ? "Finish inline editing"
+                : "Edit inline"}
             </button>
           </div>
         )}
@@ -757,45 +813,75 @@ export default function HomePage() {
         {selectionInfo.isImage && (
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Image Source</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Image Source
+              </label>
               <input
                 type="text"
                 className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
-                value={(selectedElementRef.current as HTMLImageElement | null)?.src ?? ""}
-                onChange={(event) => updateImageAttribute("src", event.target.value)}
+                value={
+                  (selectedElementRef.current as HTMLImageElement | null)
+                    ?.src ?? ""
+                }
+                onChange={(event) =>
+                  updateImageAttribute("src", event.target.value)
+                }
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Width</label>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Width
+                </label>
                 <input
                   type="number"
                   className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
-                  value={(selectedElementRef.current as HTMLImageElement | null)?.width ?? ""}
-                  onChange={(event) => updateImageAttribute("width", event.target.value)}
+                  value={
+                    (selectedElementRef.current as HTMLImageElement | null)
+                      ?.width ?? ""
+                  }
+                  onChange={(event) =>
+                    updateImageAttribute("width", event.target.value)
+                  }
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Height</label>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Height
+                </label>
                 <input
                   type="number"
                   className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
-                  value={(selectedElementRef.current as HTMLImageElement | null)?.height ?? ""}
-                  onChange={(event) => updateImageAttribute("height", event.target.value)}
+                  value={
+                    (selectedElementRef.current as HTMLImageElement | null)
+                      ?.height ?? ""
+                  }
+                  onChange={(event) =>
+                    updateImageAttribute("height", event.target.value)
+                  }
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Alt Text</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Alt Text
+              </label>
               <input
                 type="text"
                 className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 p-2 text-slate-100 focus:border-sky-500 focus:outline-none"
-                value={(selectedElementRef.current as HTMLImageElement | null)?.alt ?? ""}
-                onChange={(event) => updateImageAttribute("alt", event.target.value)}
+                value={
+                  (selectedElementRef.current as HTMLImageElement | null)
+                    ?.alt ?? ""
+                }
+                onChange={(event) =>
+                  updateImageAttribute("alt", event.target.value)
+                }
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Replace image</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Replace image
+              </label>
               <input
                 type="file"
                 accept="image/*"
@@ -813,14 +899,21 @@ export default function HomePage() {
         )}
 
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Attributes</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Attributes
+          </h3>
           <ul className="mt-2 space-y-1 text-slate-300">
             {selectionInfo.attributes.length === 0 ? (
               <li className="text-slate-500">No additional attributes.</li>
             ) : (
               selectionInfo.attributes.map((attribute) => (
-                <li key={attribute.name} className="flex items-center justify-between gap-3 rounded-md border border-slate-800 bg-slate-900/60 px-3 py-1.5">
-                  <span className="text-xs uppercase tracking-wide text-slate-500">{attribute.name}</span>
+                <li
+                  key={attribute.name}
+                  className="flex items-center justify-between gap-3 rounded-md border border-slate-800 bg-slate-900/60 px-3 py-1.5"
+                >
+                  <span className="text-xs uppercase tracking-wide text-slate-500">
+                    {attribute.name}
+                  </span>
                   <span className="truncate text-sm">{attribute.value}</span>
                 </li>
               ))
@@ -829,7 +922,15 @@ export default function HomePage() {
         </div>
       </div>
     );
-  }, [disableInlineEditing, enableInlineEditing, handleImageFile, selectionInfo, updateImageAttribute, updateStyle, updateTextContent]);
+  }, [
+    disableInlineEditing,
+    enableInlineEditing,
+    handleImageFile,
+    selectionInfo,
+    updateImageAttribute,
+    updateStyle,
+    updateTextContent,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -844,7 +945,9 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col bg-slate-950">
       <header className="border-b border-slate-900 bg-slate-900/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-4">
-          <div className="text-lg font-semibold text-white">Editable HTML Poster</div>
+          <div className="text-lg font-semibold text-white">
+            Editable HTML Poster
+          </div>
           <div className="flex items-center gap-2">
             <label className="relative inline-flex">
               <input
@@ -907,7 +1010,9 @@ export default function HomePage() {
       {isPasteOpen && (
         <div className="border-b border-slate-900 bg-slate-900/60">
           <div className="mx-auto w-full max-w-7xl px-6 py-4">
-            <label className="block text-sm font-semibold text-slate-200">Paste raw HTML</label>
+            <label className="block text-sm font-semibold text-slate-200">
+              Paste raw HTML
+            </label>
             <textarea
               ref={pasteInputRef}
               className="mt-2 h-40 w-full rounded-md border border-slate-800 bg-slate-950 p-3 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
@@ -936,11 +1041,15 @@ export default function HomePage() {
       <main className="flex flex-1 overflow-hidden">
         <aside className="hidden w-72 border-r border-slate-900 bg-slate-950/80 px-6 py-6 text-sm text-slate-200 lg:block">
           <div className="space-y-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Workflow</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Workflow
+            </h2>
             <ol className="space-y-2 text-slate-300">
               <li>1. Import an HTML poster file or paste code.</li>
               <li>2. Click any element to inspect properties.</li>
-              <li>3. Double-click text to edit inline or use the form controls.</li>
+              <li>
+                3. Double-click text to edit inline or use the form controls.
+              </li>
               <li>4. Drag elements inside the 720×720 stage to reposition.</li>
               <li>5. Export to download the updated HTML.</li>
             </ol>
@@ -964,7 +1073,9 @@ export default function HomePage() {
               ) : (
                 <div className="flex h-[720px] w-[720px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-700 text-center text-slate-500">
                   <p className="text-base">No HTML loaded yet.</p>
-                  <p className="text-sm">Import a file or paste HTML to begin editing.</p>
+                  <p className="text-sm">
+                    Import a file or paste HTML to begin editing.
+                  </p>
                 </div>
               )}
             </div>
@@ -995,7 +1106,8 @@ async function fileToDataUrl(file: File): Promise<string> {
         reject(new Error("Could not read file"));
       }
     };
-    reader.onerror = () => reject(reader.error ?? new Error("Unknown file error"));
+    reader.onerror = () =>
+      reject(reader.error ?? new Error("Unknown file error"));
     reader.readAsDataURL(file);
   });
 }

@@ -6,18 +6,18 @@ const docSanitizeOptions: SanitizeOptions = {
   WHOLE_DOCUMENT: true,
   ADD_TAGS: ["style"],
   FORBID_TAGS: ["script", "iframe"],
-  FORBID_ATTR: ["onerror", "onclick", "onload"]
+  FORBID_ATTR: ["onerror", "onclick", "onload"],
 };
 
 const inlineSanitizeOptions: SanitizeOptions = {
   ALLOWED_TAGS: [],
   ALLOWED_ATTR: [],
-  KEEP_CONTENT: true
+  KEEP_CONTENT: true,
 };
 
 const attributeSanitizeOptions: SanitizeOptions = {
   ALLOWED_TAGS: [],
-  ALLOWED_ATTR: []
+  ALLOWED_ATTR: [],
 };
 
 export function sanitizeDocument(html: string): string {

@@ -29,10 +29,10 @@ An interactive web editor (Next.js + TypeScript + Tailwind CSS) for importing, t
 
 - **Next.js App Router + Client Components**: all editor logic lives in `app/page.tsx`, marked as `'use client'` to leverage browser APIs (DOMParser, pointer events).
 - **SOLID-Oriented Structure**:
-  - *Single Responsibility*: utilities such as `lib/sanitize.ts` isolate sanitisation concerns; the main component orchestrates state and user interactions.
-  - *Open/Closed*: element augmentation (`annotateElement`, `annotateDocument`) centralises dataset management, making it easy to extend supported behaviours without modifying downstream consumers.
-  - *Liskov & Interface Segregation*: shared helpers (e.g. `SelectionInfo` type, pointer drag state) keep the page component strongly typed and reduce implicit contracts.
-  - *Dependency Inversion*: UI widgets depend on abstracted callbacks (`updateStyle`, `updateImageAttribute`, etc.) rather than DOM specifics, keeping the properties panel decoupled from implementation details.
+  - _Single Responsibility_: utilities such as `lib/sanitize.ts` isolate sanitisation concerns; the main component orchestrates state and user interactions.
+  - _Open/Closed_: element augmentation (`annotateElement`, `annotateDocument`) centralises dataset management, making it easy to extend supported behaviours without modifying downstream consumers.
+  - _Liskov & Interface Segregation_: shared helpers (e.g. `SelectionInfo` type, pointer drag state) keep the page component strongly typed and reduce implicit contracts.
+  - _Dependency Inversion_: UI widgets depend on abstracted callbacks (`updateStyle`, `updateImageAttribute`, etc.) rather than DOM specifics, keeping the properties panel decoupled from implementation details.
 
 ## Implementation Highlights
 
